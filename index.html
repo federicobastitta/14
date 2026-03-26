@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Desarrollo del Aeródromo de Añelo</title>
+  <meta
+    name="description"
+    content="Anteproyecto de infraestructura estratégica para Vaca Muerta impulsado por Pacific Ocean S.A. y Alfa Sky."
+  />
+  <style>
+    :root {
+      --bg: #08142b;
+      --bg-soft: #0f2147;
+      --panel: rgba(255,255,255,0.08);
+      --panel-strong: rgba(255,255,255,0.12);
+      --text: #f4f7fc;
+      --muted: #c4d3ee;
+      --line: rgba(255,255,255,0.14);
+      --accent: #173791;
+      --accent-2: #4a7bd0;
+      --white: #ffffff;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.25);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --max: 1180px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top right, rgba(74,123,208,0.24), transparent 28%),
+        radial-gradient(circle at top left, rgba(255,255,255,0.06), transparent 18%),
+        linear-gradient(180deg, #081327 0%, #10224a 100%);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .shell {
+      width: min(100% - 32px, var(--max));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(16px);
+      background: rgba(6, 16, 36, 0.78);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      min-height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .nav {
+      display: none;
+      align-items: center;
+      gap: 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .nav a:hover { color: var(--white); }
+
+    .hero {
+      padding: 66px 0 24px;
+    }
+
+    .hero-grid {
+      display: grid;
+      gap: 20px;
+    }
+
+    .hero-main,
+    .hero-side,
+    .card,
+    .number-card,
+    .quote,
+    .closing,
+    .footer-box {
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04));
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-main,
+    .hero-side,
+    .card,
+    .quote,
+    .closing,
+    .footer-box {
+      border-radius: var(--radius-xl);
+    }
+
+    .hero-main {
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-main::after {
+      content: "";
+      position: absolute;
+      right: -60px;
+      bottom: -60px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(74,123,208,0.30), transparent 66%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 18px;
+    }
+
+    h1, h2, h3, h4, p, ul { margin-top: 0; }
+
+    h1 {
+      font-size: clamp(2.15rem, 6vw, 4.6rem);
+      line-height: 0.96;
+      letter-spacing: -0.05em;
+      margin-bottom: 18px;
+      max-width: 10ch;
+    }
+
+    .lead {
+      font-size: clamp(1rem, 2.2vw, 1.18rem);
+      color: var(--muted);
+      max-width: 70ch;
+      margin-bottom: 24px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .btn {
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 18px;
+      border-radius: 999px;
+      font-weight: 600;
+      transition: transform 180ms ease, background 180ms ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+      color: var(--white);
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .metric {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.93rem;
+      line-height: 1.45;
+    }
+
+    .hero-side {
+      padding: 24px;
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+
+    .side-block {
+      padding: 18px;
+      border-radius: var(--radius-lg);
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .side-block h3 {
+      margin-bottom: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.92rem;
+    }
+
+    .side-block p:last-child,
+    .side-block ul:last-child {
+      margin-bottom: 0;
+    }
+
+    .mini-list,
+    .income-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .mini-list li,
+    .income-list li {
+      position: relative;
+      padding-left: 18px;
+      color: var(--muted);
+    }
+
+    .mini-list li::before,
+    .income-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 10px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-2), var(--white));
+    }
+
+    section {
+      padding: 18px 0;
+    }
+
+    .section-head {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .section-kicker {
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 12px;
+    }
+
+    h2 {
+      font-size: clamp(1.7rem, 4vw, 2.9rem);
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+      margin-bottom: 0;
+    }
+
+    .section-intro {
+      color: var(--muted);
+      max-width: 78ch;
+      margin-bottom: 0;
+    }
+
+    .cards-2,
+    .cards-3,
+    .cards-4,
+    .numbers-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      padding: 22px;
+    }
+
+    .card h3 {
+      margin-bottom: 10px;
+      font-size: 1.08rem;
+      letter-spacing: -0.02em;
+    }
+
+    .card p,
+    .card li {
+      color: var(--muted);
+    }
+
+    .number-card {
+      padding: 22px;
+      border-radius: var(--radius-lg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .number-badge {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(23,55,145,0.95), rgba(74,123,208,0.85));
+      font-weight: 800;
+      font-size: 1.1rem;
+      margin-bottom: 16px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
+    }
+
+    .number-card h3 {
+      margin-bottom: 10px;
+      font-size: 1.12rem;
+    }
+
+    .number-card p {
+      color: var(--muted);
+      margin-bottom: 0;
+    }
+
+    .quote,
+    .closing {
+      padding: 26px;
+    }
+
+    .accent-line {
+      width: 72px;
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent-2), var(--white));
+      margin-bottom: 16px;
+    }
+
+    .quote p,
+    .closing p {
+      font-size: clamp(1.08rem, 2vw, 1.24rem);
+      margin-bottom: 0;
+    }
+
+    .footer {
+      padding: 28px 0 48px;
+      color: var(--muted);
+    }
+
+    .footer-box {
+      padding: 22px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .footer-box strong { color: var(--white); }
+
+    @media (min-width: 768px) {
+      .shell { width: min(100% - 48px, var(--max)); }
+      .nav { display: flex; }
+      .hero-grid { grid-template-columns: 1.35fr 0.95fr; }
+      .cards-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cards-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .cards-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .numbers-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 767px) {
+      .topbar-inner { padding: 12px 0; }
+
+      .hero-main,
+      .hero-side,
+      .card,
+      .number-card,
+      .quote,
+      .closing,
+      .footer-box {
+        padding: 20px;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        color: #111111;
+      }
+
+      .topbar,
+      .hero-actions {
+        display: none !important;
+      }
+
+      .hero-main,
+      .hero-side,
+      .card,
+      .number-card,
+      .quote,
+      .closing,
+      .footer-box,
+      .side-block,
+      .metric {
+        background: #ffffff;
+        color: #111111;
+        box-shadow: none;
+        border-color: #d8d8d8;
+      }
+
+      .lead,
+      .section-intro,
+      .card p,
+      .card li,
+      .number-card p,
+      .mini-list li,
+      .income-list li,
+      .metric span,
+      .footer,
+      .side-block p {
+        color: #444444 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <div class="brand">
+        <span class="chip">Pacific Ocean S.A.</span>
+        <span class="chip">Alfa Sky</span>
+      </div>
+      <nav class="nav" aria-label="Secciones">
+        <a href="#punto-1">01</a>
+        <a href="#punto-2">02</a>
+        <a href="#punto-3">03</a>
+        <a href="#punto-4">04</a>
+        <a href="#punto-5">05</a>
+        <a href="#punto-6">06</a>
+        <a href="#punto-7">07</a>
+        <a href="#punto-8">08</a>
+        <a href="#punto-9">09</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="shell hero-grid">
+        <div class="hero-main">
+          <div class="eyebrow">Anteproyecto de infraestructura estratégica</div>
+          <h1>Desarrollo del Aeródromo de Añelo</h1>
+          <p class="lead">
+            Propuesta para la pavimentación y transformación del Aeródromo de Añelo en una plataforma aeroportuaria de soporte para Vaca Muerta, con foco en conectividad corporativa, respuesta sanitaria, servicios logísticos y desarrollo de un activo de escala regional.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#punto-1">Ver proyecto</a>
+            <a class="btn btn-secondary" href="#punto-9">Cierre institucional</a>
+          </div>
+
+          <div class="hero-metrics">
+            <div class="metric">
+              <strong>Conectividad estratégica</strong>
+              <span>Infraestructura aérea alineada con el crecimiento operativo de una de las regiones más dinámicas del país.</span>
+            </div>
+            <div class="metric">
+              <strong>Escalabilidad</strong>
+              <span>Modelo por etapas para acompasar inversión, operación y expansión progresiva.</span>
+            </div>
+            <div class="metric">
+              <strong>Capacidad sanitaria</strong>
+              <span>Base apta para traslados programados, derivaciones y respuestas críticas.</span>
+            </div>
+            <div class="metric">
+              <strong>Plataforma de servicios</strong>
+              <span>Combina operación aeroportuaria, logística complementaria y monetización diversificada.</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="hero-side">
+          <div class="side-block">
+            <h3>Impulsado por</h3>
+            <p><strong>Pacific Ocean S.A.</strong> y <strong>Alfa Sky</strong>, desde una lógica de complementariedad entre trayectoria operativa, infraestructura aeronáutica propia, conectividad aérea aplicada y visión de desarrollo regional.</p>
+          </div>
+
+          <div class="side-block">
+            <h3>Foco del activo</h3>
+            <ul class="mini-list">
+              <li>Aviación corporativa y ejecutiva vinculada al ecosistema Oil &amp; Gas</li>
+              <li>Aviación sanitaria con capacidad de respuesta regional</li>
+              <li>Servicios aeronáuticos, logísticos y comerciales complementarios</li>
+            </ul>
+          </div>
+
+          <div class="side-block">
+            <h3>Objetivo</h3>
+            <p>Consolidar en Añelo un activo aeroportuario con valor logístico, sanitario, corporativo e institucional para acompañar la nueva escala de desarrollo de Vaca Muerta.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="punto-1">
+      <div class="shell">
+        <div class="section-head">
+          <span class="section-kicker">Punto 01</span>
+          <h2>Contexto y fundamento</h2>
+          <p class="section-intro">
+            Añelo se ha consolidado como uno de los nodos operativos más relevantes de la Argentina a partir del crecimiento sostenido de Vaca Muerta. Ese proceso exige acompañamiento en infraestructura crítica para mejorar accesibilidad, velocidad de respuesta y eficiencia operativa.
+          </p>
+        </div>
+
+        <div class="quote">
+          <div class="accent-line"></div>
+          <p>
+            En territorios donde la operación productiva tiene alta intensidad, la conectividad aérea deja de ser un servicio accesorio y pasa a ser una herramienta estratégica para sostener competitividad, resiliencia logística y capacidad de respuesta.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="punto-2">
+      <div class="shell">
+        <div class="section-head">
+          <span class="section-kicker">Punto 02</span>
+          <h2>Objeto del anteproyecto</h2>
+          <p class="section-intro">
+            El proyecto propone la pavimentación y transformación del Aeródromo de Añelo en una infraestructura aeroportuaria funcional, escalable y orientada a demanda real, con capacidad de integrarse al desarrollo económico, sanitario y corporativo de la región.
+          </p>
+        </div>
+
+        <div class="cards-3">
+          <article class="card">
+            <h3>Conectividad corporativa</h3>
+            <p>Soporte aéreo para directivos, personal jerárquico, equipos técnicos, contratistas y operadores vinculados al ecosistema Oil &amp; Gas.</p>
+          </article>
+
+          <article class="card">
+            <h3>Capacidad sanitaria</h3>
+            <p>Plataforma apta para derivaciones, traslados programados y respuesta ante urgencias en una zona de alta actividad.</p>
+          </article>
+
+          <article class="card">
+            <h3>Base de servicios</h3>
+            <p>Desarrollo progresivo de combustible, asistencia en tierra, hangaraje, mantenimiento y otras facilidades complementarias.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="punto-3">
+      <div class="shell">
+        <div class="section-head">
+          <span class="section-kicker">Punto 03</span>
+          <h2>Justificación técnica de la pavimentación</h2>
+          <p class="section-intro">
+            Desde una mirada de ingeniería aeroportuaria, la diferencia entre una pista de tierra y una pista pavimentada no es únicamente de terminación superficial. Se trata de una diferencia estructural, operativa y de confiabilidad, con impacto directo en la capacidad del activo, la seguridad operacional, la vida útil de las aeronaves y el universo de flota que puede operar de manera recurrente.
+          </p>
+        </div>
+
+        <div class="numbers-grid">
+          <article class="number-card">
+            <div class="number-badge">3.1</div>
+            <h3>Capacidad estructural y estabilidad</h3>
+            <p>Una pista pavimentada ofrece una superficie continua, uniforme y predecible, con mejor distribución de cargas, menor deformabilidad y mayor estabilidad frente a tránsito repetitivo. En una pista de tierra, la respuesta estructural depende mucho más del estado del suelo, la humedad, el drenaje y la resistencia superficial efectiva.</p>
+          </article>
+
+          <article class="number-card">
+            <div class="number-badge">3.2</div>
+            <h3>Performance y control operacional</h3>
+            <p>La pista pavimentada mejora aceleración, frenado, control direccional y previsibilidad de las distancias de despegue y aterrizaje. En una superficie no pavimentada aumentan la variabilidad operativa, la sensibilidad a condiciones climáticas y el riesgo de excursiones, sobre todo en escenarios de alta exigencia o de operación recurrente.</p>
+          </article>
+
+          <article class="number-card">
+            <div class="number-badge">3.3</div>
+            <h3>Protección de flota y reducción de riesgo</h3>
+            <p>La pavimentación reduce exposición a polvo, piedras, material suelto y proyección de partículas, disminuyendo riesgos de FOD y desgaste sobre neumáticos, frenos, tren de aterrizaje, hélices, fuselaje inferior, compuertas y motores. Esto impacta directamente en seguridad, mantenimiento y disponibilidad operativa.</p>
+          </article>
+
+          <article class="number-card">
+            <div class="number-badge">3.4</div>
+            <h3>Ampliación del universo de operación</h3>
+            <p>La pista pavimentada amplía de manera sustancial la ventana operativa del aeródromo, habilitando mejores condiciones para captar aviación sanitaria, turbohélices corporativos, aviación ejecutiva liviana y mediana, y operaciones especiales que requieren una superficie más estable, predecible y compatible con estándares de seguridad, performance y mantenimiento más exigentes.</p>
+          </article>
+        </div>
+
+        <div class="cards-2" style="margin-top: 16px;">
+          <article class="card">
+            <h3>Compatibilidad operativa</h3>
+            <p>Muchas aeronaves pueden tolerar una pista de tierra de manera puntual, pero no están diseñadas ni certificadas para operar en ella de forma regular bajo una lógica comercial, sanitaria o corporativa exigente. La pavimentación mejora la aptitud del activo para recibir familias de aeronaves que hoy quedarían limitadas o desincentivadas por una superficie no pavimentada.</p>
+          </article>
+
+          <article class="card">
+            <h3>Relevamiento preliminar del suelo</h3>
+            <p>De acuerdo con un relevamiento preliminar realizado sobre el emplazamiento, se identificaron condiciones de dureza del suelo que permiten considerar favorable, en una primera aproximación, la evaluación de una solución de pavimentación para el aeródromo, sujeta naturalmente a la correspondiente validación geotécnica y al desarrollo de la ingeniería de detalle.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="punto-4">
+      <div class="shell">
+        <div class="section-head">
+          <span class="section-kicker">Punto 04</span>
+          <h2>Visión estratégica del activo</h2>
+          <p class="section-intro">
+            La visión del proyecto es consolidar en Añelo un hub aéreo de soporte para Vaca Muerta, capaz de aportar eficiencia operativa, conectividad estratégica y fortalecimiento sanitario a una región clave para la provincia y para la matriz productiva nacional.
+          </p>
+        </div>
+
+        <div class="cards-4">
+          <article class="card">
+            <h3>Logística</h3>
+            <p>Mejora accesibilidad y reduce fricción operativa en un territorio de alta exigencia.</p>
+          </article>
+
+          <article class="card">
+            <h3>Sanitario</h3>
+            <p>Fortalece la respuesta ante derivaciones, traslados y contingencias.</p>
+          </article>
+
+          <article class="card">
+            <h3>Corporativo</h3>
+            <p>Acompaña la movilidad ejecutiva y técnica del ecosistema energético regional.</p>
+          </article>
+
+          <article class="card">
+            <h3>Institucional</h3>
+            <p>Abre una agenda concreta de articulación público-privada sobre infraestructura estratégica.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="punto-5">
+      <div class="shell">
+        <div class="section-head">
+          <span class="section-kicker">Punto 05</span>
+          <h2>Respaldo operativo y capacidades instaladas</h2>
+          <p class="section-intro">
+            El proyecto se apoya en la complementariedad entre una estructura aeronáutica consolidada y una visión de nueva conectividad aérea aplicada a territorios estratégicos.
+          </p>
+        </div>
+
+        <div class="numbers-grid">
+          <article class="number-card">
+            <div class="number-badge">5.1</div>
+            <h3>Pacific Ocean S.A.</h3>
+            <p>Aporta trayectoria iniciada en 2008, base operativa en el Aeropuerto Internacional de San Fernando, dos hangares propios y Service Center propio, sumando infraestructura real de operación, mantenimiento y soporte técnico.</p>
+          </article>
+
+          <article class="number-card">
+            <div class="number-badge">5.2</div>
+            <h3>Experiencia operativa</h3>
+            <p>Su experiencia en aviación privada, vuelos especiales, evacuaciones médicas, mantenimiento aeronáutico, gestión de aeronaves y trabajos aéreos especializados refuerza la factibilidad operativa e institucional del proyecto.</p>
+          </article>
+
+          <article class="number-card">
+            <div class="number-badge">5.3</div>
+            <h3>Capacidad de flota</h3>
+            <p>La estructura de Pacific Ocean incluye aeronaves de ala fija y rotativa, con capacidad para atender perfiles de misión ejecutiva, sanitaria, logística y técnica, aportando una base concreta de know-how para distintos tipos de operación.</p>
+          </article>
+
+          <article class="number-card">
+            <div class="number-badge">5.4</div>
+            <h3>Alfa Sky</h3>
+            <p>Se integra como nuevo operador logístico con fuerte impronta en conectividad aérea aplicada, soporte a industrias estratégicas y aviación sanitaria, aportando velocidad de respuesta, criterio territorial y visión de desarrollo del activo.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="punto-6">
+      <div class="shell">
+        <div class="section-head">
+          <span class="section-kicker">Punto 06</span>
+          <h2>Modelo de servicios e ingresos</h2>
+          <p class="section-intro">
+            El proyecto contempla una estructura de monetización diversificada, orientada a sostener la operación, acompañar el crecimiento del activo y capturar valor sobre toda la cadena de servicios vinculada al movimiento corporativo, sanitario y logístico de la región.
+          </p>
+        </div>
+
+        <div class="cards-3">
+          <article class="card">
+            <h3>Ingresos aeronáuticos</h3>
+            <ul class="income-list">
+              <li>Aterrizajes</li>
+              <li>Estacionamiento de aeronaves</li>
+              <li>Uso de infraestructura</li>
+              <li>Servicios operativos aeroportuarios</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <h3>Ingresos no aeronáuticos y complementarios</h3>
+            <ul class="income-list">
+              <li>Combustible Jet A1</li>
+              <li>Reabastecimiento de combustible</li>
+              <li>Asistencia en tierra</li>
+              <li>Hangaraje</li>
+              <li>Mantenimiento de aeronaves</li>
+              <li>Estacionamiento vehicular</li>
+              <li>Restaurante y food service</li>
+              <li>Hotel o facility de alojamiento corporativo</li>
+              <li>Transfers terrestres</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <h3>Ingresos corporativos / B2B</h3>
+            <ul class="income-list">
+              <li>Contratos con petroleras y operadoras</li>
+              <li>Acuerdos con empresas de servicios</li>
+              <li>Convenios de uso recurrente</li>
+              <li>Servicios logísticos integrados para tripulaciones, pasajeros y equipos técnicos</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="punto-7">
+      <div class="shell">
+        <div class="section-head">
+          <span class="section-kicker">Punto 07</span>
+          <h2>Modelo de desarrollo por etapas</h2>
+          <p class="section-intro">
+            La iniciativa se plantea bajo un esquema de concesión con inversión privada, orientado a acompasar estructuración, infraestructura y expansión de servicios en función de la evolución de la demanda.
+          </p>
+        </div>
+
+        <div class="numbers-grid">
+          <article class="number-card">
+            <div class="number-badge">7.1</div>
+            <h3>Estructuración</h3>
+            <p>Definición del encuadre institucional, racional del activo, estrategia de implementación y gobernanza del proyecto.</p>
+          </article>
+
+          <article class="number-card">
+            <div class="number-badge">7.2</div>
+            <h3>Puesta en valor</h3>
+            <p>Pavimentación, adecuación funcional y consolidación de capacidades mínimas para operación corporativa, sanitaria y especial.</p>
+          </article>
+
+          <article class="number-card">
+            <div class="number-badge">7.3</div>
+            <h3>Servicios base</h3>
+            <p>Despliegue de combustible, asistencia en tierra, hangaraje, mantenimiento, transfers y demás facilidades de primera capa.</p>
+          </article>
+
+          <article class="number-card">
+            <div class="number-badge">7.4</div>
+            <h3>Maduración del activo</h3>
+            <p>Expansión hacia capas de hospitalidad, propuesta gastronómica, alojamiento corporativo y contratos B2B de mayor escala.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="punto-8">
+      <div class="shell">
+        <div class="section-head">
+          <span class="section-kicker">Punto 08</span>
+          <h2>Impacto esperado</h2>
+          <p class="section-intro">
+            El desarrollo del Aeródromo de Añelo presenta potencial para generar impacto directo sobre la competitividad regional, la capacidad sanitaria, la atracción de inversión y la articulación institucional del territorio.
+          </p>
+        </div>
+
+        <div class="cards-4">
+          <article class="card">
+            <h3>Impacto logístico</h3>
+            <p>Fortalece accesibilidad y eficiencia operativa en una región central para el desarrollo energético nacional.</p>
+          </article>
+
+          <article class="card">
+            <h3>Impacto sanitario</h3>
+            <p>Incorpora una herramienta crítica para traslados, derivaciones y contingencias.</p>
+          </article>
+
+          <article class="card">
+            <h3>Impacto económico</h3>
+            <p>Abre oportunidades para nuevos servicios, empleo, inversión y dinamización del ecosistema local.</p>
+          </article>
+
+          <article class="card">
+            <h3>Impacto institucional</h3>
+            <p>Permite estructurar una agenda concreta de articulación público-privada sobre infraestructura estratégica de largo plazo.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="punto-9">
+      <div class="shell">
+        <div class="section-head">
+          <span class="section-kicker">Punto 09</span>
+          <h2>Cierre institucional</h2>
+          <p class="section-intro">
+            El anteproyecto propone pensar el Aeródromo de Añelo como una infraestructura de nueva generación al servicio del desarrollo regional, capaz de responder a necesidades concretas del territorio y de consolidarse como un activo estratégico para Neuquén.
+          </p>
+        </div>
+
+        <div class="closing">
+          <div class="accent-line"></div>
+          <p>
+            Su transformación permitiría dotar a la zona de una plataforma aérea con valor operativo, sanitario y corporativo, acompañando la expansión de Vaca Muerta y fortaleciendo la posición de la provincia dentro de la matriz productiva nacional.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell">
+      <div class="footer-box">
+        <strong>Anteproyecto de presentación institucional</strong>
+        <span>Pacific Ocean S.A. + Alfa Sky</span>
+        <span>Desarrollo del Aeródromo de Añelo</span>
+        <span>Infraestructura estratégica para conectividad, operación y respuesta regional</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
